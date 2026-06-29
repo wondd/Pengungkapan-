@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Story Andre & Dinda</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0b141a;
+    color:white;
+}
+
+/* background animasi */
+.bg{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(120deg,#0b141a,#111b21,#0b141a);
+    background-size:200% 200%;
+    animation:moveBg 8s ease infinite;
+    z-index:-1;
+}
+
+@keyframes moveBg{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* chat */
+.chat{
+    max-width:500px;
+    margin:auto;
+    padding:15px;
+    height:100vh;
+    overflow-y:auto;
+    scroll-behavior:smooth;
+}
+
+
+/* narration */
+.narration{
+    text-align:center;
+    margin:14px 0;
+    font-size:12px;
+    opacity:.7;
+}
+
+/* message */
+.msg{
+    display:flex;
+    flex-direction:column;
+    margin:10px 0;
+}
+.name{
+    font-size:12px;
+    color:#8696a0;
+    margin:0 0 4px 0;
+    width:auto;
+}
+
+.right .name{
+    align-self:flex-end;
+    text-align:right;
+}
+
+.left .name{
+    align-self:flex-start;
+    text-align:left;
+}
+.left{
+    align-items:flex-start;
+}
+
+.right{
+    align-items:flex-end;
+}
+
+.bubble{
+    display:block;
+    width:fit-content;
+    max-width:75%;
+    padding:10px 13px;
+    border-radius:12px;
+    font-size:14px;
+    line-height:1.4;
+    word-break:break-word;
+    white-space:pre-wrap;
+}
+
+.right .bubble{
+    background:#005c4b;
+    border-top-right-radius:4px;
+}
+
+/* typing cursor */
+.cursor{
+    border-right:2px solid white;
+    animation:blink .6s infinite;
+}
+
+@keyframes blink{
+    50%{border-color:transparent;}
+}
+
+/* tap full layar */
+.tap-layer{
+    position:fixed;
+    inset:0;
+    z-index:10;
+}
+
+/* audio */
+audio{
+    display:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<div class="chat" id="chat"></div>
+
+<div class="tap-layer" id="tap"></div>
+
+<!-- 🎵 MUSIK KAMU SENDIRI -->
+<audio id="bgm" loop>
+  <source src="lagu.mp3" type="audio/mp3">
+</audio>
+
+<script>
+
+const data = [
+ {type:"narration", text:"suatu hari yang membuat dinda kebingungan"},
+    {type:"chat", name:"Andre", side:"right", text:"assalamualaikum dinda aku dari masa lalu"},
+    {type:"chat", name:"Dinda", side:"left", text:"hah apa, jangan ngaco kamu dre"},
+    {type:"chat", name:"Andre", side:"right", text:"gimana kabar mu sekarang?"},
+    {type:"chat", name:"Dinda", side:"left", text:"baik, emang kenapa ya? kok tiba tiba gini?"},
+    {type:"narration", text:"pesan dinda merasa di abaikam"},
+    {type:"chat", name:"Andre", side:"right", text:"apakah kamu masih bersama andre?"},
+    {type:"chat", name:"Dinda", side:"left", text:"masih kenapa? kan kamu andre kan?"},
+    {type:"chat", name:"Andre", side:"right", text:"okey, dengerin ya kata kata ku ini ya dinda"},
+    {type:"chat", name:"Dinda", side:"left", text:"dengerin apa?"},
+    {type:"narration", text:"dinda pun menunggu apa yang akan di ketik oleh andre"},
+    {type:"chat", name:"Andre", side:"right", text:"lu sayang aku kan?"},
+    {type:"chat", name:"Dinda", side:"left", text:"ya aku sayang bengat sama kamu"},
+    {type:"chat", name:"Andre", side:"right", text:"kalo sayang coba buktiin ya"},
+    {type:"chat", name:"Dinda", side:"left", text:"iya akan ku buktikan"},
+    {type:"chat", name:"Andre", side:"right", text:"tolong baca ini ya, kalo kamu sayang?"},
+    {type:"chat", name:"Dinda", side:"left", text:"iya andre ku, apa coba?"},
+    {type:"chat", name:"Andre", side:"right", text:"ku mulai ya ?"},
+    {type:"chat", name:"Dinda", side:"left", text:"iya andre bakal ku baca kok, emang apa sih?"},
+    {type:"chat", name:"Andre", side:"right", text:"oke deh ku mulai"},
+    {type:"chat", name:"Andre", side:"right", text:"sayang kalo kamu beneran sayang sama aku, bisa gak si kamu ngasih aku rasa sayang yang ke aku ? aku cuma pingin kamu di samping ku terus lho din, aku gak tau lo selama ini lu ngapain aja, kek nya kamu asik banget ya sama orang lain? kek nya kamu bisa ketawa mareka ya. tetapi aku gak tau lu beneran sayang ga si sama aku? kamu kek ngelukain aku kayak gini seolah olah kamu sayang banget sama aku tapi di lain sisi kamu nyakitin aku lho tanpa kamu ketahui ,lu gituin, di 2in gitu, kalo emang niat mu mo chat, ngomong aja ntar aku yang mundur din. oke lah aku banyak salah sama kamu. tapi salah ku ini apasi din? kalo emang lu syang aku, coba buktikan dong jangan omong doang, lu sayang tapi masi sama yang lain, lu sayang tapi kok tlp ma orang? kamu gak bisa benerin masalah kita ya? aku aja berusaha tetapi kamu kok malah milih sama orang lain? lu mau aku hilang kah? maaf deh din kalo emang aku banyak salah, tapi ya jangan sakiti diri ku dong, kasiahan ini, kau buat hati ku lemah berhari hari"},
+    {type:"chat", name:"Dinda", side:"left", text:"gak gitu lho sayang"},
+    {type:"chat", name:"Andre", side:"right", text:"aku belum selesai ngetik"},
+    {type:"chat", name:"Dinda", side:"left", text:"okey ku tunggu, apa yang mau kamu ungkapin"},
+    {type:"narration", text:"andre pun mulai ungkapin perasaan yang sering di pendem selama ini"},
+    {type:"chat", name:"Andre", side:"right", text:"okey makasih"},
+    {type:"chat", name:"Andre", side:"right", text:"hay din, aku kecewa sama diri ku sendiri. aku gak bisa jadi cowo yang sempurna buat kamu. di lain sisi aku juga kecewa sama kamu, kok bisa si kamu sama orang lain? iya deh aku emang gak bisa tapi itu demi hati ku yang selalu menyayangi mu, hmm. gausa deh mulai dari awal. din nih gw kasih tau apa yang sering ku rasakan akhir akhir ini.sakit di pikiran dada ku sesek, pikiran kemana mana. ovt terus lu gak tau rasa nya jadi aku. aku selalu Nerima kamu tapi kau nya malah milih yang lain. aku jahat. maaf deh, kalo emang kamu pingin bilang dari hidup mu bilang aja, bakal ku tunggu. aku gak tau ketikan ini sia sia tida. moga aja kgk ya , aku mau kamu tidak hilang dari hidup ku. tapi kah sendiri yang membikin ku agar bosen sama kamu. agar aku bisa ninggalin kamu. di lain sisi hati ku lelah din. nyari kebahagiaan samaa musik.ga sama orang lain din. kamu nanya, kamu selama ini pingin apa dre? pingin ke inginan ku terkabulkan semua.'' emang apa aja itu andre kalo boleh tau? '' aku cuma mau kamu peduli sama aku. gausa ada orang ketiga. aku cape din kamu gituin terus, bantu aku ngertiin perasaan yang tersakiti ini dong . tiap hari aku mikirin kamu lho , dan ada suatu saat aku mati rasa, tetapi rasa itu muncul kembali di saat aku ketemu sama diri mu, aku sering nahan nangis lho. hey syaang aku salah apasih sampe membuat kamu sama orang lain? itu nama nya selingkuh bukan? berarti lu mau aku ninggali. kamu dong Tanpa ada salah , seolah olah aku yang salah kan. apasih yang kamu mau din.jangan sakiti hati ku ini dong din. kalo emang lu mau sama orang . langsung aja ngomong dong. kamu cuma bisa minta maaf doang . coba deh sayang mikirrr hati ku ini, sayang banget lho sama kamu . gini amat jadi cowo gampang di manfaatin, gampang bet di tholol lin. ngertiin dong"},
+    {type:"chat", name:"Dinda", side:"left", text:"maaf ya sayang"},
+    {type:"chat", name:"Dinda", side:"left", text:"kalo aku salah maafin ya."},
+    {type:"chat", name:"Dinda", side:"left", text:"aku gak gitu kok"},
+    {type:"chat", name:"Dinda", side:"left", text:"aku masih sayang kamu"},
+    {type:"chat", name:"Andre", side:"right", text:"kalo sayang kenapa masih sama orang lain?"},
+    {type:"chat", name:"Dinda", side:"left", text:"hmm"},
+    {type:"chat", name:"Andre", side:"right", text:"kalo sayang kenapa lu masih tlp sama orang lain? Ampe vc pula?"},
+    {type:"chat", name:"Dinda", side:"left", text:"maaf"},
+    {type:"chat", name:"Andre", side:"right", text:"lu cuma bisa minta maaf doang din, gak tau yang ku rasakan?"},
+    {type:"chat", name:"Andre", side:"right", text:"coba deh selesaikan masalah ini. kalo emang lu beneran sayang"},
+    {type:"chat", name:"Dinda", side:"left", text:"andre aku gak tau perasaan ku gimana. intinya aku minta maaf ya sayang.aku minta maaf. aku salah"},
+    {type:"chat", name:"Andre", side:"right", text:"kalo salah apa yang harus kau benerin?"},
+    {type:"chat", name:"Dinda", side:"left", text:"gak di ulangin lagi"},
+    {type:"chat", name:"Andre", side:"right", text:"bohong. buktiin dong kalo emang lu syaang, gak modal bacot doang"},
+    {type:"chat", name:"Dinda", side:"left", text:"maaf"},
+    {type:"narration", text:"mereka berdua pun, malah berantem dan waktu itu"},
+    {type:"chat", name:"Dinda", side:"left", text:"andre"},
+    {type:"chat", name:"Dinda", side:"left", text:"dre"},
+    {type:"chat", name:"Dinda", side:"left", text:"dre,aku minta maaf ya "},
+        {type:"narration", text:"andre pun mengabaikan kata maaf dinda dan mengalihin topic"},
+    {type:"chat", name:"Andre", side:"right", text:"din aku dari tadi mikir. sebenernya aku kurang apasih? aku rela ngelakuin apa aja buat kamu. aku rela ngumpulin uang, rela nahan laper, rela nyisihin uang jajan cuma demi bisa ketemu sama kamu. tapi kenapa ujung ujung nya kamu malah milih ngasih perhatian ke orang lain? apa segampang itu rasa sayang kamu berubah cuma gara gara udah bosen sama aku?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku..."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku gak nyuruh kamu langsung jawab sekarang. tapi coba pikirin. selama ini aku selalu berusaha jadi orang yang ada buat kamu. pas kamu butuh aku ada. pas kamu sedih aku ada. pas kamu seneng aku juga ikut seneng. tapi kenapa pas giliran aku yang butuh diyakinin kamu malah bikin aku ngerasa sendirian?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku minta maaf dre..."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku udah denger kata maaf itu berkali kali din. aku cuma pengen tau kenapa. apa karena aku udah ngebosenin? apa karena ada orang yang lebih asik dari aku? kalo emang iya ya ngomong aja. jangan bikin aku terus mikir salah ku dimana."},
+
+{type:"chat", name:"Dinda", side:"left", text:"enggak gitu..."},
+
+{type:"chat", name:"Andre", side:"right", text:"terus gimana din? aku liat sendiri semua itu. aku gak nuduh kamu. aku cuma kecewa. aku kira selama ini kita sama sama jaga hubungan ini. ternyata aku doang yang terlalu percaya."},
+{type:"chat", name:"Dinda", side:"left", text:"aku ngerti kenapa kamu kecewa. aku gak bisa ngubah apa yang udah kejadian. tapi aku mau jujur sama kamu."},
+
+{type:"chat", name:"Andre", side:"right", text:"yaudah din. aku dengerin. dari tadi yang aku tunggu emang kejujuran kamu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"waktu itu aku salah ngambil keputusan. aku pikir semuanya bakal baik baik aja. ternyata malah bikin kamu kehilangan rasa percaya."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku gak marah karena kita pernah beda pendapat. aku kecewa karena aku ngerasa kita udah gak saling terbuka lagi."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku nyesel dre."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku percaya orang bisa salah. tapi buat ngembaliin kepercayaan itu butuh waktu. aku gak bisa langsung pura pura semuanya gak pernah terjadi."},
+
+{type:"narration", text:"Mereka sama sama terdiam. Tidak ada lagi yang ingin saling menyalahkan. Yang tersisa hanyalah dua orang yang sedang mencoba memahami apakah hubungan itu masih bisa diperbaiki."},
+{type:"chat", name:"Dinda", side:"left", text:"aku ngerti kenapa kamu kecewa. aku gak bisa ngubah apa yang udah kejadian. tapi aku mau jujur sama kamu."},
+
+{type:"chat", name:"Andre", side:"right", text:"yaudah din. aku dengerin. dari tadi yang aku tunggu emang kejujuran kamu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"waktu itu aku salah ngambil keputusan. aku pikir semuanya bakal baik baik aja. ternyata malah bikin kamu kehilangan rasa percaya."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku gak marah karena kita pernah beda pendapat. aku kecewa karena aku ngerasa kita udah gak saling terbuka lagi."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku nyesel dre."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku percaya orang bisa salah. tapi buat ngembaliin kepercayaan itu butuh waktu. aku gak bisa langsung pura pura semuanya gak pernah terjadi."},
+
+{type:"narration", text:"Mereka sama sama terdiam. Tidak ada lagi yang ingin saling menyalahkan. Yang tersisa hanyalah dua orang yang sedang mencoba memahami apakah hubungan itu masih bisa diperbaiki."},
+{type:"chat", name:"Dinda", side:"left", text:"aku ngerti dre. aku tau sekarang semuanya udah berubah gara gara kesalahan ku."},
+
+{type:"chat", name:"Andre", side:"right", text:"berubah din. semuanya berubah. dulu tiap bangun tidur orang pertama yang aku pikirin itu kamu. tiap ada apa apa aku selalu cerita ke kamu. tapi sekarang setiap aku inget semua itu yang kerasa malah kecewa."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku gak nyangka bakal sejauh ini."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku juga gak nyangka. aku kira hubungan kita bakal baik baik aja. aku kira janji yang kita omongin waktu itu bakal sama sama kita jaga. ternyata kenyataan nya gak semudah yang aku bayangin."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku masih inget semua janji itu."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku juga masih inget din. makanya aku sakit. bukan karena janji itu diucapin. tapi karena aku ngerasa kita udah gak sama sama ngejalaninnya lagi."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku pengen benerin semuanya."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku gak tau bisa balik kayak dulu apa enggak. tapi aku menghargai kalau kamu mau jujur dan mau berusaha. buat sekarang aku cuma butuh waktu buat nenangin pikiran."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya dre. aku bakal ngasih kamu waktu."},
+
+{type:"narration", text:"Malam itu mereka tidak lagi saling membalas dengan cepat. Masing masing memilih diam sejenak, mencoba memahami apa yang sebenarnya mereka inginkan dari hubungan itu."},
+{type:"chat", name:"Andre", side:"right", text:"din aku bukan orang yang gampang lupa. mungkin luka ini bakal lama sembuhnya. tapi bukan berarti aku benci sama kamu. aku cuma kecewa sama apa yang udah terjadi."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku ngerti dre. aku gak bakal maksa kamu buat langsung percaya lagi."},
+
+{type:"chat", name:"Andre", side:"right", text:"makasih udah ngerti. aku juga gak mau hubungan ini isinya cuma saling nyalahin. kalo emang masih mau jalan bareng ya kita sama sama berubah."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya. aku bakal buktiin lewat sikap, bukan cuma lewat kata kata."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku harap begitu din. karena kepercayaan itu dibangun dari hal hal kecil setiap hari. bukan dari satu janji aja."},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih masih mau kasih aku kesempatan buat berubah."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku juga minta maaf kalo selama ini ada sikap ku yang bikin kamu gak nyaman. hubungan itu tanggung jawab kita berdua."},
+
+{type:"narration", text:"Mereka mengakhiri percakapan malam itu dengan perasaan yang masih berat. Walaupun belum semua luka sembuh, setidaknya mereka memilih untuk saling mendengar daripada terus saling menyalahkan."},
+{type:"narration", text:"Setelah malam itu, Andre dan Dinda mencoba memulai semuanya lagi dari awal. Walaupun rasa kecewa itu belum sepenuhnya hilang, mereka sama sama berusaha menjaga hubungan mereka."},
+
+{type:"narration", text:"Hari demi hari mulai berlalu. Chat mereka perlahan kembali seperti dulu. Andre mulai bercanda lagi, sedangkan Dinda mulai lebih sering memberi kabar."},
+
+{type:"chat", name:"Andre", side:"right", text:"selamat pagi sayang, udah bangun belum?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"udah dong, kamu sendiri?"},
+
+{type:"chat", name:"Andre", side:"right", text:"baru aja bangun, jangan lupa sarapan ya."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya cerewet hehe."},
+
+{type:"chat", name:"Andre", side:"right", text:"biarin, yang penting kamu sehat."},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih ya."},
+
+{type:"narration", text:"Beberapa minggu kemudian hubungan mereka mulai membaik. Kepercayaan memang belum kembali sepenuhnya, tetapi Andre memilih untuk tidak terus mengungkit masa lalu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre..."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya sayang, kenapa?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku kangen."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku juga. nanti kalau ada waktu kosong kita ketemu lagi ya."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya, semoga cepet."},
+
+{type:"narration", text:"Namun, tanpa mereka sadari, sebuah masalah baru mulai datang. Masalah itu bukan lagi tentang orang ketiga, melainkan sesuatu yang akan membuat Dinda benar benar menyadari ketulusan Andre."},
+{type:"narration", text:"Hari demi hari mulai berlalu. Andre dan Dinda kembali menjalani hari seperti biasa. Walaupun luka itu belum benar benar hilang, mereka sama sama berusaha menjaga hubungan mereka."},
+
+{type:"chat", name:"Andre", side:"right", text:"selamat pagi sayang."},
+
+{type:"chat", name:"Dinda", side:"left", text:"pagi juga dre."},
+
+{type:"chat", name:"Andre", side:"right", text:"udah sarapan belum?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"belum nih, nanti aja."},
+
+{type:"chat", name:"Andre", side:"right", text:"jangan nanti terus, makan dulu. nanti sakit lagi."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya bawel hehe."},
+
+{type:"chat", name:"Andre", side:"right", text:"biarin bawel, daripada kamu kenapa napa."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya sayang."},
+
+{type:"narration", text:"Untuk pertama kalinya setelah sekian lama, Dinda kembali memanggil Andre dengan sebutan 'sayang'. Andre hanya tersenyum melihat chat itu."},
+
+{type:"chat", name:"Andre", side:"right", text:"eh minggu depan kamu kosong gak?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"kayaknya kosong, emang kenapa?"},
+
+{type:"chat", name:"Andre", side:"right", text:"kalo jadi, kita ketemu lagi yuk. udah lama juga."},
+
+{type:"chat", name:"Dinda", side:"left", text:"boleh, aku juga kangen."},
+
+{type:"chat", name:"Andre", side:"right", text:"berarti nanti kita jalan lagi ya."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya."},
+
+{type:"narration", text:"Andre mulai tersenyum lagi. Ia berpikir mungkin semua masalah yang pernah terjadi sudah mulai membaik."},
+
+{type:"narration", text:"Namun, beberapa hari sebelum hari yang mereka tunggu tunggu itu, sebuah kabar datang kepada Dinda. Kabar itu membuat hidupnya berubah dalam sekejap."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre..."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya sayang?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku lagi bingung banget..."},
+
+{type:"chat", name:"Andre", side:"right", text:"kenapa? cerita aja pelan pelan. aku dengerin kok."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku belum siap cerita sekarang..."},
+
+{type:"chat", name:"Andre", side:"right", text:"gak apa apa. kapan pun kamu siap, aku bakal dengerin."},
+
+{type:"narration", text:"Andre tidak memaksa. Ia memilih menunggu. Tetapi tanpa sepengetahuan Dinda, Andre mulai mencari tahu bagaimana cara membantunya dari jauh."},
+{type:"narration", text:"Malam itu Andre tidak banyak bertanya lagi. Ia hanya berharap Dinda baik baik saja."},
+
+{type:"narration", text:"Keesokan harinya."},
+
+{type:"chat", name:"Andre", side:"right", text:"selamat pagi din. semoga hari ini lebih baik ya."},
+
+{type:"narration", text:"Pesan itu terkirim. Namun sudah beberapa jam belum juga dibalas."},
+
+{type:"chat", name:"Andre", side:"right", text:"jangan lupa makan ya. kalo lagi sibuk balesnya nanti aja gak apa apa."},
+
+{type:"narration", text:"Andre mulai merasa khawatir. Biasanya Dinda selalu membalas walaupun hanya sebentar."},
+
+{type:"narration", text:"Sore harinya, Dinda akhirnya membuka WhatsApp."},
+
+{type:"chat", name:"Dinda", side:"left", text:"maaf dre baru bales."},
+
+{type:"chat", name:"Andre", side:"right", text:"gak apa apa kok. kamu baik baik aja kan?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya... cuma lagi banyak pikiran aja."},
+
+{type:"chat", name:"Andre", side:"right", text:"yaudah. kalo belum siap cerita gak usah dipaksa. aku cuma pengen kamu jaga diri."},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih ya..."},
+
+{type:"narration", text:"Malam itu Dinda kembali menghilang. Andre tidak mengirim pesan lagi. Ia memilih memberi ruang agar Dinda bisa menenangkan diri."},
+
+{type:"narration", text:"Tanpa sepengetahuan Dinda, Andre menghubungi salah satu teman yang tinggal dekat dengannya."},
+
+{type:"chat", name:"Andre", side:"right", text:"bro, kalo sempet tolong cek keadaan Dinda ya. dia lagi banyak pikiran. jangan bilang aku yang nitip."},
+
+{type:"narration", text:"Temannya mengangguk dan berjanji akan memastikan keadaan Dinda. Andre tidak ingin Dinda merasa terbebani atau merasa diawasi."},
+
+{type:"narration", text:"Beberapa hari kemudian, masalah yang dihadapi Dinda perlahan mulai teratasi berkat bantuan orang orang di sekitarnya. Dinda belum tahu bahwa Andre diam diam ikut berusaha membantu dari jauh."},
+{type:"narration", text:"Beberapa hari kemudian."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre..."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya din?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku mau nanya sesuatu boleh?"},
+
+{type:"chat", name:"Andre", side:"right", text:"boleh kok. emang kenapa?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"jujur ya..."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya, aku jujur."},
+
+{type:"chat", name:"Dinda", side:"left", text:"apa bener kamu yang nitip temen buat ngecek keadaan aku waktu itu?"},
+
+{type:"chat", name:"Andre", side:"right", text:"siapa yang bilang?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"tadi aku ketemu dia. awalnya dia gak mau cerita, tapi akhirnya aku tau semuanya."},
+
+{type:"chat", name:"Andre", side:"right", text:"oh..."},
+
+{type:"chat", name:"Dinda", side:"left", text:"kenapa kamu gak pernah bilang?"},
+
+{type:"chat", name:"Andre", side:"right", text:"karena menurut aku gak semua kebaikan harus diceritain. yang penting waktu itu aku tau kamu baik baik aja."},
+
+{type:"chat", name:"Dinda", side:"left", text:"padahal waktu itu hubungan kita juga belum benar benar pulih."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya. tapi aku tetap gak mau kamu ngelewatin semuanya sendirian."},
+
+{type:"narration", text:"Dinda terdiam cukup lama. Baru kali ini ia menyadari bahwa perhatian Andre tidak selalu terlihat dari chat yang panjang, tetapi juga dari tindakan kecil yang tidak pernah Andre ceritakan."},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih ya dre."},
+
+{type:"chat", name:"Andre", side:"right", text:"buat apa? aku gak ngelakuin sesuatu yang spesial kok."},
+
+{type:"chat", name:"Dinda", side:"left", text:"buat kamu mungkin biasa. tapi buat aku... itu berarti banget."},
+
+{type:"narration", text:"Sejak hari itu, Dinda mulai berusaha menunjukkan rasa pedulinya kepada Andre lewat tindakan, bukan hanya lewat kata kata."},
+{type:"narration", text:"Sejak hari itu, Dinda mulai berusaha menunjukkan rasa pedulinya kepada Andre lewat tindakan, bukan hanya lewat kata kata."},
+
+{type:"chat", name:"Dinda", side:"left", text:"hallo sayang"},
+
+{type:"chat", name:"Andre", side:"right", text:"iya ayaang"},
+
+{type:"chat", name:"Dinda", side:"left", text:"lagi apa?"},
+
+{type:"chat", name:"Andre", side:"right", text:"lagi rebahan aja, kenapa emang?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"udah makan belum?"},
+
+{type:"chat", name:"Andre", side:"right", text:"belum nih."},
+
+{type:"chat", name:"Dinda", side:"left", text:"loh kok belum makan sih?"},
+
+{type:"chat", name:"Andre", side:"right", text:"belum laper."},
+
+{type:"chat", name:"Dinda", side:"left", text:"gak boleh gitu. sana makan dulu."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya bentar lagi ya."},
+
+{type:"chat", name:"Dinda", side:"left", text:"jangan bentar bentar terus. nanti sakit baru nyesel."},
+
+{type:"chat", name:"Andre", side:"right", text:"hehe iya sayang."},
+
+{type:"chat", name:"Dinda", side:"left", text:"udah sana makan, nanti kalo udah makan chat aku lagi."},
+
+{type:"chat", name:"Andre", side:"right", text:"okedeh sayang."},
+
+{type:"narration", text:"15 menit kemudian."},
+
+{type:"chat", name:"Andre", side:"right", text:"sayang"},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya?"},
+
+{type:"chat", name:"Andre", side:"right", text:"udah makan nih."},
+
+{type:"chat", name:"Dinda", side:"left", text:"nah gitu dong. sekarang aku tenang."},
+
+{type:"chat", name:"Andre", side:"right", text:"tumben sekarang perhatian banget."},
+
+{type:"chat", name:"Dinda", side:"left", text:"hehe, kan dulu kamu yang sering ngingetin aku makan. sekarang gantian aku."},
+
+{type:"chat", name:"Andre", side:"right", text:"makasih ya sayang."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya, sekarang aku gak mau nyia nyiain orang yang selalu peduli sama aku."},
+{type:"chat", name:"Andre", side:"right", text:"hehe semoga aja gak cuma hari ini ya."},
+
+{type:"chat", name:"Dinda", side:"left", text:"enggak kok, aku bakal berusaha berubah."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku cuma pingin kita saling jaga aja din."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya sayang."},
+
+{type:"chat", name:"Andre", side:"right", text:"btw kamu udah makan belum?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"udah dong tadi."},
+
+{type:"chat", name:"Andre", side:"right", text:"bohong gak?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"ih apasih wkwkwk, beneran udah."},
+
+{type:"chat", name:"Andre", side:"right", text:"yaudah syukur deh. aku cuma takut kamu telat makan lagi."},
+
+{type:"chat", name:"Dinda", side:"left", text:"hehe sekarang gantian kamu yang khawatir ya."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya lah, dari dulu juga aku selalu khawatirin kamu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku tau kok, cuma dulu aku yang terlalu cuek."},
+
+{type:"chat", name:"Andre", side:"right", text:"yang penting sekarang kita sama sama belajar."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya, aku gak mau ngulang kesalahan yang sama lagi."},
+
+{type:"narration", text:"Hari demi hari berlalu. Hubungan mereka mulai terasa hangat kembali. Walaupun luka itu belum benar benar hilang, mereka mulai saling menjaga lewat perhatian perhatian kecil."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre..."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya sayang?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih ya, masih mau bertahan sama aku."},
+
+{type:"chat", name:"Andre", side:"right", text:"hehe, selama kamu juga mau berusaha, aku juga bakal berusaha."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku janji."},
+
+{type:"chat", name:"Andre", side:"right", text:"janji jangan diucapin doang ya, dibuktiin."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya sayang, bakal ku buktiin pelan pelan."},
+
+{type:"narration", text:"Andre mulai percaya sedikit demi sedikit. Ia tidak lagi melihat kata kata Dinda, tetapi melihat perubahan dari sikapnya setiap hari."},
+{type:"narration", text:"Beberapa hari kemudian."},
+
+{type:"chat", name:"Dinda", side:"left", text:"sayang"},
+
+{type:"chat", name:"Andre", side:"right", text:"iya ayang"},
+
+{type:"chat", name:"Dinda", side:"left", text:"besok kamu sibuk gak?"},
+
+{type:"chat", name:"Andre", side:"right", text:"gak terlalu sih, emang kenapa?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"pingin ketemu hehe."},
+
+{type:"chat", name:"Andre", side:"right", text:"serius?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya lah masa bohong."},
+
+{type:"chat", name:"Andre", side:"right", text:"yaudah ayok, nanti kita ketemu lagi."},
+
+{type:"chat", name:"Dinda", side:"left", text:"okey sayang."},
+
+{type:"narration", text:"Keesokan harinya mereka kembali bertemu."},
+
+{type:"chat", name:"Andre", side:"right", text:"udah sampe belum?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"bentar lagi, macet."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya hati hati ya."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya sayang."},
+
+{type:"narration", text:"Tidak lama kemudian Dinda sampai di tempat mereka janjian."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre"},
+
+{type:"chat", name:"Andre", side:"right", text:"iya?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"udah lama nunggu?"},
+
+{type:"chat", name:"Andre", side:"right", text:"enggak kok, baru aja."},
+
+{type:"chat", name:"Dinda", side:"left", text:"bohong, pasti udah lama."},
+
+{type:"chat", name:"Andre", side:"right", text:"hehe gapapa yang penting kamu udah sampe."},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih ya udah nungguin."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya lah, buat kamu mah gak apa apa."},
+
+{type:"narration", text:"Mereka pun jalan jalan sambil ngobrol seperti dulu lagi. Andre melihat Dinda sudah banyak berubah. Dinda lebih sering memperhatikan hal hal kecil yang dulu sering ia abaikan."},
+
+{type:"chat", name:"Dinda", side:"left", text:"eh capek gak?"},
+
+{type:"chat", name:"Andre", side:"right", text:"lumayan hehe."},
+
+{type:"chat", name:"Dinda", side:"left", text:"yaudah istirahat bentar dulu aja."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya ayang."},
+
+{type:"chat", name:"Dinda", side:"left", text:"haus gak? aku beliin minum ya."},
+
+{type:"chat", name:"Andre", side:"right", text:"eh gak usah, nanti aku aja."},
+
+{type:"chat", name:"Dinda", side:"left", text:"enggak, sekarang gantian aku yang traktir."},
+
+{type:"chat", name:"Andre", side:"right", text:"hehe iya deh."},
+
+{type:"narration", text:"Andre hanya tersenyum. Dalam hati, ia mulai percaya kalau Dinda benar benar sedang berusaha berubah."},
+{type:"narration", text:"Beberapa minggu kemudian hubungan mereka mulai membaik. Andre merasa Dinda sudah berubah sedikit demi sedikit."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre"},
+
+{type:"chat", name:"Andre", side:"right", text:"iya sayang?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih ya selama ini udah sabar sama aku."},
+
+{type:"chat", name:"Andre", side:"right", text:"hehe, gapapa kok."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku janji bakal jaga hubungan ini."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya, aku juga."},
+
+{type:"narration", text:"Namun kebahagiaan itu tidak bertahan lama. Suatu hari Dinda mengalami masalah yang cukup berat."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre..."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya ayang?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku lagi banyak masalah."},
+
+{type:"chat", name:"Andre", side:"right", text:"masalah apa? cerita aja."},
+
+{type:"chat", name:"Dinda", side:"left", text:"gak usah deh, nanti malah kamu kepikiran."},
+
+{type:"chat", name:"Andre", side:"right", text:"ya gapapa. aku kan pacar kamu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku bisa kok sendiri."},
+
+{type:"chat", name:"Andre", side:"right", text:"yaudah, kalo emang belum mau cerita gak apa apa."},
+
+{type:"chat", name:"Dinda", side:"left", text:"maaf ya."},
+
+{type:"chat", name:"Andre", side:"right", text:"gak usah minta maaf terus. jaga diri aja ya."},
+
+{type:"narration", text:"Walaupun Dinda tidak mau bercerita, Andre diam diam tetap mencari cara supaya bisa membantu Dinda tanpa diketahui olehnya."},
+{type:"narration", text:"Malam itu Andre tidak bisa tidur. Ia terus memikirkan Dinda yang sedang punya masalah."},
+
+{type:"chat", name:"Andre", side:"right", text:"dalem hati 'aku gak bisa liat dia sedih terus. walaupun dia gak mau cerita, pasti lagi ada masalah besar.'"},
+
+{type:"narration", text:"Keesokan harinya Andre diam diam mencoba membantu Dinda tanpa memberi tahu siapa pun."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre"},
+
+{type:"chat", name:"Andre", side:"right", text:"iya sayang?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku masih bingung banget."},
+
+{type:"chat", name:"Andre", side:"right", text:"pelan pelan aja ya. jangan terlalu dipikirin."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya."},
+
+{type:"chat", name:"Andre", side:"right", text:"kalo ada yang bisa aku bantu bilang aja."},
+
+{type:"chat", name:"Dinda", side:"left", text:"gak usah dre. aku gak enak."},
+
+{type:"chat", name:"Andre", side:"right", text:"hehe yaudah."},
+
+{type:"narration", text:"Padahal tanpa sepengetahuan Dinda, Andre sudah menghubungi salah satu temannya Dinda untuk membantu menyelesaikan masalah itu. Andre berpesan agar namanya tidak disebut."},
+
+{type:"chat", name:"Teman Dinda", side:"left", text:"tenang aja dre. nanti ku bantu, tapi emang gak usah bilang ini dari kamu?"},
+
+{type:"chat", name:"Andre", side:"right", text:"iya. jangan bilang siapa siapa. yang penting masalah dia selesai."},
+
+{type:"chat", name:"Teman Dinda", side:"left", text:"okey."},
+
+{type:"narration", text:"Beberapa hari kemudian masalah yang dialami Dinda mulai menemukan jalan keluar. Dinda merasa heran karena semuanya tiba tiba menjadi lebih mudah."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dre..."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya ayang?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aneh deh. masalah ku tiba tiba mulai selesai."},
+
+{type:"chat", name:"Andre", side:"right", text:"alhamdulillah dong."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya. aku juga heran siapa yang bantu."},
+
+{type:"chat", name:"Andre", side:"right", text:"mungkin Allah ngirim orang baik buat bantu kamu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"mungkin ya."},
+
+{type:"chat", name:"Andre", side:"right", text:"yang penting sekarang kamu jangan sedih lagi ya."},
+
+{type:"chat", name:"Dinda", side:"left", text:"iya sayang."},
+{type:"narration", text:"Beberapa hari kemudian."},
+
+{type:"chat", name:"Dinda", side:"left", text:"eh boleh nanya ga?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"nanya apa?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku penasaran. kok masalah ku tiba tiba bisa selesai ya?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"lah emang kamu belum tau?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"tau apaan?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"yaudah gapapa deh."},
+
+{type:"chat", name:"Dinda", side:"left", text:"ih jangan gitu. bilang aja."},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"enggak deh. nanti ada yang marah."},
+
+{type:"chat", name:"Dinda", side:"left", text:"siapa emang?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"Andre."},
+
+{type:"chat", name:"Dinda", side:"left", text:"loh Andre kenapa?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"dia yang minta aku bantu nyelesaiin masalah kamu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"hah... Andre?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"iya. dia juga bilang jangan pernah kasih tau kamu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"serius?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"serius. dia cuma bilang 'yang penting Dinda baik baik aja, aku gak peduli dia tau atau enggak kalo aku yang bantu.' "},
+
+{type:"chat", name:"Dinda", side:"left", text:"..."},
+
+{type:"narration", text:"Dinda terdiam. Tangannya mulai gemetar. Air matanya perlahan jatuh. Ia baru sadar, orang yang pernah ia sakiti itu ternyata masih diam diam menjaganya tanpa meminta balasan apa pun."},
+{type:"narration", text:"Dinda mengusap air matanya berkali-kali. Dadanya terasa sesak. Selama ini ia hanya melihat kesalahan Andre, tanpa pernah menyadari semua kebaikan yang dilakukan diam-diam."},
+
+{type:"chat", name:"Dinda", side:"left", text:"kenapa... kenapa dia gak pernah bilang..."},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"karena dia gak mau kamu ngerasa punya utang budi."},
+
+{type:"chat", name:"Dinda", side:"left", text:"..."},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"aku juga heran sama dia. Padahal kamu udah berkali-kali nyakitin dia, tapi tiap kamu butuh bantuan, dia selalu jadi orang pertama yang nyari jalan keluarnya."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku... sejahat itu ya?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"aku gak bilang kamu jahat. Tapi mungkin... kamu baru sadar sekarang siapa yang benar-benar tulus."},
+
+{type:"narration", text:"Air mata Dinda semakin deras. Satu per satu kenangan bersama Andre kembali terlintas di kepalanya. Semua perhatian kecil yang dulu ia anggap biasa, kini terasa begitu berarti."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dia sekarang dimana?"},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"kenapa emangnya?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku... pengen ketemu dia."},
+
+{type:"chat", name:"Teman Dinda", side:"right", text:"akhir-akhir ini dia sering sendirian di taman tempat kalian dulu sering ngobrol."},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih..."},
+
+{type:"narration", text:"Tanpa berpikir panjang, Dinda langsung berlari. Untuk pertama kalinya, bukan Andre yang mengejar Dinda. Melainkan Dinda yang mengejar seseorang yang hampir ia kehilangan selamanya."},
+{type:"narration", text:"Beberapa menit kemudian."},
+
+{type:"narration", text:"Dinda tiba di taman. Dari kejauhan ia melihat Andre sedang duduk sendiri di bangku yang dulu sering mereka tempati bersama."},
+
+{type:"chat", name:"Dinda", side:"left", text:"...Andre."},
+
+{type:"chat", name:"Andre", side:"right", text:"Dinda?"},
+
+{type:"chat", name:"Andre", side:"right", text:"kamu ngapain ke sini?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku... nyari kamu."},
+
+{type:"chat", name:"Andre", side:"right", text:"ada apa?"},
+
+{type:"narration", text:"Dinda menundukkan kepalanya. Bibirnya bergetar. Berkali-kali ia mencoba berbicara, tetapi tidak ada kata yang keluar."},
+
+{type:"chat", name:"Andre", side:"right", text:"Dinda... kamu kenapa?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku udah tau semuanya..."},
+
+{type:"chat", name:"Andre", side:"right", text:"..."},
+
+{type:"chat", name:"Dinda", side:"left", text:"kenapa kamu masih bantu aku... padahal aku udah nyakitin kamu berkali-kali?"},
+
+{type:"chat", name:"Andre", side:"right", text:"gak ada alasan khusus."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku cuma gak tega lihat kamu kesusahan."},
+
+{type:"chat", name:"Dinda", side:"left", text:"kenapa...?"},
+
+{type:"chat", name:"Andre", side:"right", text:"karena seberapa pun aku berusaha buat lupain kamu... aku tetap gak bisa pura-pura gak peduli."},
+
+{type:"narration", text:"Mendengar jawaban itu, air mata Dinda kembali jatuh. Kali ini ia tidak mampu lagi menahannya."},
+{type:"chat", name:"Dinda", side:"left", text:"Andre... maafin aku ya..."},
+
+{type:"chat", name:"Andre", side:"right", text:"..."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku sadar... selama ini aku cuma bikin kamu capek, bikin kamu kecewa, bahkan aku gak pernah ngelihat semua yang udah kamu lakuin buat aku."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku kira kamu udah berhenti peduli..."},
+
+{type:"chat", name:"Dinda", side:"left", text:"ternyata... aku yang gak pernah peka."},
+
+{type:"narration", text:"Air mata Dinda terus mengalir. Suaranya bergetar menahan tangis yang sejak tadi ia pendam."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku gak minta semuanya kembali kayak dulu..."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku cuma pengen kamu tau... aku benar-benar nyesel."},
+
+{type:"chat", name:"Andre", side:"right", text:"Dinda..."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku gak pernah benci sama kamu."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku juga gak pernah nyimpen dendam."},
+
+{type:"chat", name:"Andre", side:"right", text:"setiap orang pasti pernah salah."},
+
+{type:"chat", name:"Andre", side:"right", text:"dan hari ini... aku udah denger permintaan maaf kamu."},
+
+{type:"chat", name:"Dinda", side:"left", text:"jadi..."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku maafin kamu."},
+
+{type:"narration", text:"Dinda menutup wajahnya sambil menangis lega. Beban yang selama ini menghimpit hatinya seakan perlahan menghilang."},
+
+{type:"chat", name:"Andre", side:"right", text:"udah... jangan nangis lagi."},
+
+{type:"chat", name:"Andre", side:"right", text:"yang penting sekarang kamu baik-baik aja."},
+
+{type:"narration", text:"Dinda mengangguk pelan. Untuk pertama kalinya setelah sekian lama, mereka bisa saling menatap tanpa ada rasa benci, hanya kejujuran dan kelegaan yang tersisa."},
+{type:"narration", text:"Angin sore berembus pelan. Suasana taman terasa begitu tenang. Tidak ada lagi amarah, tidak ada lagi kebohongan, hanya dua orang yang akhirnya saling jujur tentang isi hati mereka."},
+
+{type:"chat", name:"Dinda", side:"left", text:"Andre..."},
+
+{type:"chat", name:"Andre", side:"right", text:"iya?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih ya..."},
+
+{type:"chat", name:"Andre", side:"right", text:"buat apa?"},
+
+{type:"chat", name:"Dinda", side:"left", text:"buat semua yang udah kamu lakuin diam-diam."},
+
+{type:"chat", name:"Dinda", side:"left", text:"buat semua kesempatan yang masih kamu kasih ke aku."},
+
+{type:"chat", name:"Dinda", side:"left", text:"dan... makasih karena kamu gak pernah bosen peduli sama aku."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku cuma ngelakuin apa yang menurutku benar."},
+
+{type:"chat", name:"Dinda", side:"left", text:"aku janji... mulai hari ini aku bakal belajar jadi orang yang lebih baik."},
+
+{type:"chat", name:"Andre", side:"right", text:"aku percaya kamu bisa."},
+
+{type:"narration", text:"Dinda tersenyum di balik sisa air matanya. Senyum yang sudah lama menghilang itu akhirnya kembali."},
+
+{type:"chat", name:"Dinda", side:"left", text:"makasih ya Andre..."},
+
+{type:"chat", name:"Dinda", side:"left", text:"udah ada di sampingku walaupun aku seperti itu."},
+
+{type:"chat", name:"Andre", side:"right", text:"sama-sama, Dinda."},
+
+{type:"chat", name:"Andre", side:"right", text:"semoga setelah hari ini, kita sama-sama bisa jadi versi terbaik dari diri kita."},
+
+{type:"narration", text:"Sejak hari itu, mereka tidak lagi dibebani oleh penyesalan atau kesalahpahaman. Yang tersisa hanyalah pelajaran bahwa ketulusan mungkin tak selalu terlihat, tetapi pada akhirnya akan menemukan jalannya untuk dipahami."},
+
+{type:"narration", text:"— Tamat —"}
+
+];
+
+let index = 0;
+let waiting = false;
+let musicStarted = false;
+
+const chat = document.getElementById("chat");
+const tap = document.getElementById("tap");
+const bgm = document.getElementById("bgm");
+
+function autoScroll(){
+    window.scrollTo({
+        top: document.body.scrollHeight,
+        behavior: "smooth"
+    });
+}
+/* 📳 GETAR */
+function vibrateFX(type){
+
+    if(!navigator.vibrate) return;
+
+    if(type === "start"){
+        navigator.vibrate([30,40,30]);
+    }
+
+    if(type === "mid"){
+        navigator.vibrate(20);
+    }
+
+    if(type === "end"){
+        navigator.vibrate([60,50,60]);
+    }
+}
+
+/* 🎵 START MUSIC (LOOP TERUS) */
+function startMusic(){
+    if(!musicStarted){
+        bgm.volume = 0.5;
+        bgm.play().catch(()=>{});
+        musicStarted = true;
+    }
+}
+
+/* typing */
+function typeText(el, text, cb){
+
+    let i = 0;
+    el.classList.add("cursor");
+
+    vibrateFX("start");
+
+    let interval = setInterval(()=>{
+
+        el.textContent = text.substring(0,i);
+        chat.scrollTop = chat.scrollHeight;
+        i++;
+
+        if(i % 2 === 0){
+            vibrateFX("mid");
+        }
+
+        if(i > text.length){
+            clearInterval(interval);
+            el.classList.remove("cursor");
+
+            vibrateFX("end");
+
+            cb();
+        }
+
+    }, 30);
+}
+
+/* run */
+function run(){
+
+    if(index >= data.length) return;
+
+    waiting = true;
+
+    const item = data[index];
+
+    /* narration */
+    if(item.type === "narration"){
+        const n = document.createElement("div");
+        n.className = "narration";
+        n.textContent = item.text;
+
+        chat.appendChild(n);
+        autoScroll();
+
+vibrateFX("start");
+
+        vibrateFX("start");
+
+        index++;
+        waiting = false;
+        return;
+    }
+
+    const msg = document.createElement("div");
+    msg.className = "msg " + item.side;
+
+    msg.innerHTML = `
+        <div class="name">${item.name}</div>
+        <div class="bubble"></div>
+    `;
+
+    chat.appendChild(msg);
+    autoScroll();
+
+    const bubble = msg.querySelector(".bubble");
+
+    typeText(bubble, item.text, ()=>{
+        waiting = false;
+    });
+
+    index++;
+}
+
+/* 👆 TAP FULL LAYAR */
+tap.addEventListener("click",()=>{
+
+    startMusic(); // 🎵 musik mulai di tap pertama
+
+    if(waiting) return;
+
+    run();
+});
+
+run();
+
+</script>
+
+</body>
+</html>
